@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Scrabble3D
+Comment=Play Scrabble with 2D and 3D boards
+Exec=Scrabble3D
+Icon=Scrabble3D
+Categories=Game;BoardGame;
+Terminal=false

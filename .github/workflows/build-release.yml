@@ -31,7 +31,7 @@ jobs:
       - name: Install Qt
         run: |
           python3 -m pip install --disable-pip-version-check aqtinstall==${AQT_VERSION}
-          aqt install-qt linux desktop ${QT_VERSION} linux_gcc_64 -m qtquick3d -O "${RUNNER_TEMP}/Qt"
+          aqt install-qt linux desktop ${QT_VERSION} linux_gcc_64 -m qtquick3d qtshadertools qtquicktimeline -O "${RUNNER_TEMP}/Qt"
           echo "QT_ROOT=${RUNNER_TEMP}/Qt/${QT_VERSION}/gcc_64" >> "${GITHUB_ENV}"
 
       - name: Build and test AppImage
@@ -51,6 +51,7 @@ jobs:
             ${{ runner.temp }}/artifacts/*.AppImage
             ${{ runner.temp }}/artifacts/*.AppImage.sha256
             ${{ runner.temp }}/artifacts/*-smoke.log
+            ${{ runner.temp }}/artifacts/*-deploy.log
 
   windows:
     runs-on: windows-2022
@@ -65,7 +66,7 @@ jobs:
       - name: Install Qt
         run: |
           python -m pip install --disable-pip-version-check aqtinstall==${env:AQT_VERSION}
-          aqt install-qt windows desktop ${env:QT_VERSION} win64_msvc2022_64 -m qtquick3d -O "${env:RUNNER_TEMP}\Qt"
+          aqt install-qt windows desktop ${env:QT_VERSION} win64_msvc2022_64 -m qtquick3d qtshadertools qtquicktimeline -O "${env:RUNNER_TEMP}\Qt"
           echo "QT_ROOT=${env:RUNNER_TEMP}\Qt\${env:QT_VERSION}\msvc2022_64" >> ${env:GITHUB_ENV}
 
       - name: Build and test Windows installer

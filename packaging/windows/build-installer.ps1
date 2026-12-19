@@ -75,6 +75,18 @@ $schannelBackend = Join-Path $stageDir "tls\qschannelbackend.dll"
 if (-not (Test-Path $schannelBackend)) {
     throw "The Qt Schannel TLS backend was not deployed; HTTPS updates would not be self-contained."
 }
+$requiredQtDlls = @(
+    "Qt6Quick3D.dll",
+    "Qt6Quick3DRuntimeRender.dll",
+    "Qt6Quick3DUtils.dll",
+    "Qt6ShaderTools.dll",
+    "Qt6QuickTimeline.dll"
+)
+foreach ($dll in $requiredQtDlls) {
+    if (-not (Test-Path (Join-Path $stageDir $dll))) {
+        throw "windeployqt did not deploy required Qt library $dll."
+    }
+}
 
 Copy-Item (Join-Path $repoRoot "LICENSE") $stageDir
 Copy-Item (Join-Path $repoRoot "README.md") $stageDir
@@ -153,6 +165,11 @@ if ($env:SMOKE_TEST -eq "1") {
     }
     if (-not (Test-Path (Join-Path $testInstallDir "tls\qschannelbackend.dll"))) {
         throw "The silent installer test did not install the Schannel backend."
+    }
+    foreach ($dll in $requiredQtDlls) {
+        if (-not (Test-Path (Join-Path $testInstallDir $dll))) {
+            throw "The silent installer test did not install required Qt library $dll."
+        }
     }
 }
 

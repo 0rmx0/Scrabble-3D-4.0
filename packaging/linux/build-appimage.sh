@@ -66,6 +66,12 @@ if [[ ! -d "$QT_ROOT/qml/QtQuick3D" ]]; then
     printf 'Qt Quick3D is missing under QT_ROOT=%s\n' "$QT_ROOT" >&2
     exit 1
 fi
+for library in libQt6Quick3D.so.6 libQt6ShaderTools.so.6 libQt6QuickTimeline.so.6; do
+    if [[ ! -f "$QT_ROOT/lib/$library" ]]; then
+        printf 'Required Qt library %s is missing under QT_ROOT=%s; install the qtquick3d, qtshadertools and qtquicktimeline modules\n' "$library" "$QT_ROOT" >&2
+        exit 1
+    fi
+done
 if [[ -n $(find -L "$QT_ROOT/qml" -type l -print -quit 2>/dev/null) ]]; then
     printf 'Qt QML files contain broken symbolic links; reinstall Qt under QT_ROOT=%s\n' "$QT_ROOT" >&2
     exit 1
@@ -79,13 +85,23 @@ export QMAKE="$QT_ROOT/bin/qmake"
 export QML_SOURCES_PATHS="$REPO_ROOT"
 export LINUXDEPLOY_PLUGIN_PATH="$WORK_DIR"
 APPDIR="$WORK_DIR/AppDir"
-"$WORK_DIR/linuxdeploy-x86_64.AppImage" --appimage-extract-and-run \
+DEPLOY_LOG="$OUTPUT_DIR/Scrabble3D-$VERSION-Linux-deploy.log"
+if ! "$WORK_DIR/linuxdeploy-x86_64.AppImage" --appimage-extract-and-run \
     --verbosity=3 \
     --plugin=qt \
     --appdir "$APPDIR" \
     --executable "$WORK_DIR/build/Scrabble3D" \
     --desktop-file "$REPO_ROOT/packaging/linux/Scrabble3D.desktop" \
-    --icon-file "$REPO_ROOT/packaging/linux/Scrabble3D.png"
+    --icon-file "$REPO_ROOT/packaging/linux/Scrabble3D.png" >"$DEPLOY_LOG" 2>&1; then
+    tail -n 100 "$DEPLOY_LOG" >&2
+    printf 'linuxdeploy failed; full log: %s\n' "$DEPLOY_LOG" >&2
+    exit 1
+fi
+if grep -q 'Could not find dependency' "$DEPLOY_LOG"; then
+    grep -m 50 'Could not find dependency' "$DEPLOY_LOG" >&2
+    printf 'linuxdeploy reported unresolved dependencies; full log: %s\n' "$DEPLOY_LOG" >&2
+    exit 1
+fi
 
 if [[ ! -x "$APPDIR/usr/bin/Scrabble3D" ]]; then
     printf 'linuxdeploy did not stage the application executable\n' >&2
@@ -99,6 +115,12 @@ if [[ -z $(find "$APPDIR/usr" -path '*/qml/QtQuick3D/qmldir' -print -quit) ]]; t
     printf 'linuxdeploy did not stage the Qt Quick3D QML module\n' >&2
     exit 1
 fi
+for library in libQt6Quick3D.so.6 libQt6Quick3DRuntimeRender.so.6 libQt6Quick3DUtils.so.6 libQt6ShaderTools.so.6 libQt6QuickTimeline.so.6; do
+    if [[ -z $(find "$APPDIR/usr" -name "$library" -print -quit) ]]; then
+        printf 'linuxdeploy did not stage required Qt library %s\n' "$library" >&2
+        exit 1
+    fi
+done
 
 DOC_DIR="$APPDIR/usr/share/doc/scrabble3d"
 mkdir -p "$DOC_DIR"
@@ -162,7 +184,7 @@ if [[ "$SMOKE_TEST" == "1" ]]; then
         printf 'Application exited before the smoke-test timeout (code %s)\n' "$SMOKE_RC" >&2
         exit 1
     fi
-    if grep -E 'QQmlApplicationEngine failed|is not installed|Cannot mix incompatible Qt library|[Ff]ailed to load|qrc:/.*([Ee]rror|not ready)' "$WORK_DIR/smoke.log"; then
+    if grep -E 'QQmlApplicationEngine failed|is not installed|Cannot mix incompatible Qt library|[Ff]ailed to load|[Cc]annot load library|[Cc]annot open shared object file|Type [A-Za-z0-9_]+ unavailable|qrc:/.*([Ee]rror|not ready)' "$WORK_DIR/smoke.log"; then
         cat "$WORK_DIR/smoke.log" >&2
         printf 'Application logged a QML or deployment error\n' >&2
         exit 1

@@ -76,7 +76,10 @@ QVariant boardmodel::data(const QModelIndex &index, int role) const
       case IsJokerRole:   return aLetter.IsJoker; break;
       case IsRandomRole:  return aLetter.IsRandom; break;
       case FieldTypeRole: return (m_pBoard->getFieldtype(z)); break;
-      case BonusTopRole ... BonusRightRole:
+      case BonusTopRole:
+      case BonusBottomRole:
+      case BonusLeftRole:
+      case BonusRightRole:
       {
         int x = -1;
         int y = m_pBoard->index2D(m_pBoard->pos3D(index.row()));

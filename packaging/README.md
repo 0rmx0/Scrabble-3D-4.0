@@ -9,7 +9,7 @@ The version is read from `version.h`. Both artifacts have a `.sha256` sidecar fi
 
 ## Pinned tools
 
-CI uses Qt 6.10.2 and aqtinstall 3.3.0, with the `qtquick3d`, `qtshadertools` and `qtquicktimeline` modules on both platforms. The Windows job uses MSVC 2022 x64 and Inno Setup 7.1.1. The Linux job uses Ubuntu 22.04 as its build baseline.
+CI uses Qt 6.10.2 and aqtinstall 3.3.0, with the `qtquick3d` and `qtshadertools` modules on both platforms and `qtquicktimeline` on Linux. The Windows job uses MSVC 2022 x64 and Inno Setup 7.1.1. The Linux job uses Ubuntu 22.04 as its build baseline.
 
 The AppImage tools and the type2 runtime use `continuous` download URLs, but their SHA-256 hashes are pinned in `packaging/linux/build-appimage.sh`. The runtime is passed explicitly with `--runtime-file`, so appimagetool does not download an unverified copy. A hash mismatch stops the build. Review a new tool version before updating its URL and hash. Inno Setup uses an immutable release tag and a pinned hash in `packaging/windows/build-installer.ps1`.
 
@@ -30,7 +30,7 @@ An AppImage built on a newer workstation is only a local test artifact. Use the 
 
 ## Build the Windows installer locally
 
-Install Git and Qt 6.10.2 for `win64_msvc2022_64` with the `qtquick3d`, `qtshadertools` and `qtquicktimeline` modules. Start an **x64 Native Tools Command Prompt for Visual Studio 2022**, then run:
+Install Git and Qt 6.10.2 for `win64_msvc2022_64` with the `qtquick3d` and `qtshadertools` modules. Start an **x64 Native Tools Command Prompt for Visual Studio 2022**, then run:
 
 ```bat
 set QT_ROOT=C:\Qt\6.10.2\msvc2022_64
@@ -38,7 +38,7 @@ set SMOKE_TEST=1
 powershell -NoLogo -ExecutionPolicy Bypass -File packaging\windows\build-installer.ps1 -OutputDir C:\temp\scrabble3d-artifacts
 ```
 
-The script forces a release qmake/nmake build, stages the executable, invokes `windeployqt --qmldir`, removes the OpenSSL backend, requires the Schannel backend and checks the Quick3D/Shader Tools/Quick Timeline DLLs. It downloads and verifies Inno Setup, compiles `Scrabble3D.iss` and optionally performs a silent installation test.
+The script forces a release qmake/nmake build, stages the executable, invokes `windeployqt --qmldir`, removes the OpenSSL backend, requires the Schannel backend and checks the Quick3D/Shader Tools DLLs. It downloads and verifies Inno Setup, compiles `Scrabble3D.iss` and optionally performs a silent installation test.
 
 ## Run the CI workflow
 

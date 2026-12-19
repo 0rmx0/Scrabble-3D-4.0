@@ -79,8 +79,7 @@ $requiredQtDlls = @(
     "Qt6Quick3D.dll",
     "Qt6Quick3DRuntimeRender.dll",
     "Qt6Quick3DUtils.dll",
-    "Qt6ShaderTools.dll",
-    "Qt6QuickTimeline.dll"
+    "Qt6ShaderTools.dll"
 )
 foreach ($dll in $requiredQtDlls) {
     if (-not (Test-Path (Join-Path $stageDir $dll))) {
